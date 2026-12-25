@@ -109,15 +109,15 @@ function fillPic(box, src, name, w, h, alt) {
 /* ---------- huruf tempel ala patch varsity ---------- */
 // [isi, garis tepi, pinggir luar, font, miring, naik-turun]
 const PATCH = [
-  ["#f3d469", "#e58fa6", "#fbf7ee", "Alfa Slab One", -4, 2],
-  ["#dfe3ea", "#2f3f58", "#f7f5ee", "Graduate", 3, -3],
-  ["#1f2f42", "#1f2f42", "#d9dcdb", "Alfa Slab One", -2, 3],
-  ["#86b3cf", "#f4f1e8", "#86b3cf", "Graduate", 5, -2],
-  ["#8c2f35", "#8c2f35", "#efe2d3", "Graduate", -3, 1],
-  ["#a9b8a6", "#5f4a3f", "#f4f0e6", "Alfa Slab One", 4, -3],
-  ["#e27d95", "#8c2f35", "#fbf3ec", "Graduate", -3, 3],
-  ["#27405a", "#c9d6df", "#27405a", "Graduate", 3, -2],
-  ["#efc65c", "#27405a", "#fbf7ee", "Alfa Slab One", -5, 2]
+  ["#d9ac3c", "#a9552f", "#fbf7ee", "Alfa Slab One", -4, 2],
+  ["#bcc6d4", "#24344a", "#f7f5ee", "Graduate", 3, -3],
+  ["#182636", "#182636", "#d9dcdb", "Alfa Slab One", -2, 3],
+  ["#4f86a8", "#f4f1e8", "#4f86a8", "Graduate", 5, -2],
+  ["#742329", "#742329", "#efe2d3", "Graduate", -3, 1],
+  ["#748a72", "#46352c", "#f4f0e6", "Alfa Slab One", 4, -3],
+  ["#b5603a", "#742329", "#fbf3ec", "Graduate", -3, 3],
+  ["#1f3449", "#c9d6df", "#1f3449", "Graduate", 3, -2],
+  ["#cf9a2e", "#1f3449", "#fbf7ee", "Alfa Slab One", -5, 2]
 ];
 function patchTitle(box) {
   const g = el("canvas").getContext("2d"), S = 100, Y = 1.18, GAP = 17, ROW = 116;
@@ -167,11 +167,11 @@ function sticker(role) {
   };
   return `<svg viewBox="-120 -112 240 224" aria-hidden="true" stroke-linejoin="round"><defs><pattern id="twill2" width="3.400" height="3.400" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 .8H3.400" stroke="#fff" stroke-opacity=".2" stroke-width="1"/><path d="M0 2.500H3.400" stroke="#000" stroke-opacity=".13" stroke-width="1"/></pattern></defs>
     <path d="${lace}" fill="#fbf7ee" stroke="#fbf7ee" stroke-width="15"/><rect ${pita} fill="#fbf7ee" stroke="#fbf7ee" stroke-width="13"/>
-    <path d="${lace}" fill="#e27d95" stroke="#8c2f35" stroke-width="6"/><path d="${lace}" fill="url(#twill2)"/>
+    <path d="${lace}" fill="#b5603a" stroke="#742329" stroke-width="6"/><path d="${lace}" fill="url(#twill2)"/>
     <circle r="80" fill="none" stroke="#fbf3ec" stroke-width="1.800" stroke-dasharray="6 4"/>
-    <path d="${star}" fill="#f3d469" stroke="#27405a" stroke-width="3.500"/><path d="${star}" fill="url(#twill2)"/>
-    ${word(main, "Graduate", 46, 1, Math.min(128, main.length * 27), "#fbf7ee", "#27405a")}
-    <rect ${pita} fill="#27405a"/><rect ${pita} fill="url(#twill2)"/><rect x="-105" y="17" width="210" height="44" rx="6" fill="none" stroke="#9fb4c4" stroke-width="1.500" stroke-dasharray="6 4"/>
+    <path d="${star}" fill="#e0b444" stroke="#1f3449" stroke-width="3.500"/><path d="${star}" fill="url(#twill2)"/>
+    ${word(main, "Graduate", 46, 1, Math.min(128, main.length * 27), "#fbf7ee", "#1f3449")}
+    <rect ${pita} fill="#1f3449"/><rect ${pita} fill="url(#twill2)"/><rect x="-105" y="17" width="210" height="44" rx="6" fill="none" stroke="#9fb4c4" stroke-width="1.500" stroke-dasharray="6 4"/>
     ${word(last, "Graduate", 33, 50, Math.min(182, last.length * 22.8), "#fff4cf")}</svg>`;
 }
 const CLIP = `<svg viewBox="0 0 26 74" aria-hidden="true"><path d="M7 20V56a6 6 0 0 0 12 0V12A8.500 8.500 0 0 0 2 12V60a11 11 0 0 0 22 0V22" fill="none" stroke="#4e4a44" stroke-width="2.6" stroke-linecap="round"/><path d="M7 20V56a6 6 0 0 0 12 0V12A8.500 8.500 0 0 0 2 12V60a11 11 0 0 0 22 0V22" transform="translate(-.5 -.5)" fill="none" stroke="#d9d5cb" stroke-width="1.1" stroke-linecap="round"/></svg>`;
