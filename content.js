@@ -203,10 +203,22 @@ window.CONTENT = {
       }
     }
   ],
-  // Isi kertas di halaman kanan Profil. items: [peran, tempat, tahun]
+  // Isi kertas di halaman kanan Profil. items: [peran, tempat, tahun, poin]
+  // poin boleh dikosongkan; kalau diisi, nama tempatnya bergaris bawah dan membuka pop up
   details: [
     { head: { id: "Pengalaman", en: "Work Experience" }, items: [
-      [{ id: "Magang UI/UX Designer", en: "UI/UX Designer Internship" }, "OnPoint Studio", "Jan – Apr 2026"]
+      [{ id: "Magang UI/UX Designer", en: "UI/UX Designer Internship" }, "OnPoint Studio", "Jan – Apr 2026", [
+        { id: "Merancang beberapa UI kit, masing-masing dengan tema visual yang berbeda, agar sesuai dengan kebutuhan proyek dan brand yang beragam.",
+          en: "Designed multiple UI kits, each with a distinct visual theme, to fit different project and brand needs." },
+        { id: "Menyesuaikan setiap UI kit untuk desktop, tablet, dan mobile, dengan komponen, jarak, dan gaya yang tetap konsisten di semua ukuran layar.",
+          en: "Adapted every UI kit for desktop, tablet and mobile, keeping components, spacing and styles consistent across screen sizes." },
+        { id: "Merancang antarmuka aplikasi mobile, mencakup layar utama, tata letak, dan alur pengguna.",
+          en: "Designed a mobile app interface, covering key screens, layouts and user flows." },
+        { id: "Membuat desain landing page desktop yang menjelaskan produk dengan jelas dan mengarahkan pengunjung ke call to action yang jelas.",
+          en: "Created a desktop landing page design that communicates the product clearly and guides visitors toward a clear call to action." },
+        { id: "Mengerjakan beberapa proyek dalam waktu singkat, dengan file desain yang bersih dan rapi untuk handoff.",
+          en: "Worked across several projects in a short timeframe, delivering clean, organized design files for handoff." }
+      ]]
     ] },
     { head: { id: "Pendidikan", en: "Education" }, items: [
       [{ id: "Mahasiswa Informatika", en: "Informatics Student" }, "Telkom University Purwokerto", { id: "2025 – sekarang", en: "2025 – now" }],

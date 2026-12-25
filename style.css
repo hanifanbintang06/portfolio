@@ -117,6 +117,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .cols dd,.cols li+li{margin-top:.7rem}
 .cols dt{color:var(--soft)}
 .cols dd:first-of-type{font-weight:700}
+.more{position:relative;font-weight:700;text-align:left;text-decoration:underline;text-decoration-thickness:.12rem;text-underline-offset:.3rem}
+.more::after{content:"";position:absolute;inset:-1rem -.6rem} /* area tekan lebih besar dari tulisannya */
+.more:hover{text-decoration-thickness:.2rem}
+.more:focus-visible{outline:.25rem solid #000;outline-offset:.4rem}
 .detail .cols{position:absolute;left:5.9rem;top:3.2rem;width:38.5rem;height:38.5rem;padding:3.6rem 3.2rem;display:grid;grid-template-columns:1fr 1.1fr;gap:4.6rem 2.4rem;align-content:start;background:linear-gradient(rgba(243,241,234,.72),rgba(243,241,234,.72)),var(--crease);background-size:cover;box-shadow:0 .3rem 1rem rgba(40,34,24,.22);transform:rotate(.8deg)}
 .detail .cols>:nth-child(2){grid-area:1/2/span 2/auto}
 /* sticky note: kertas polos, sudut kanan bawah agak terangkat, ditahan selotip */
@@ -208,7 +212,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .decard .close svg{width:1.5rem;height:1.5rem}
 .depaper{flex:1 0 auto;padding:5rem 5rem 5.4rem;background:var(--grain),#f6f4ee;box-shadow:0 .4rem 1.2rem rgba(40,34,24,.3);transform:rotate(-.6deg)}
 .depaper h3{font:400 5.8rem/1.1 var(--serif);text-wrap:balance;margin-bottom:2.8rem}
-.depaper p{max-width:88rem;font-size:2.1rem;line-height:1.5}
+.depaper p,.depaper ul{max-width:88rem;font-size:2.1rem;line-height:1.5}
+.depaper p:empty,.depaper ul:empty{display:none}
+.depaper ul{padding-left:2.4rem}
+.depaper li+li{margin-top:1.4rem}
 .depics{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,37rem);gap:2.6rem;margin-top:4.8rem}
 .depics:empty{display:none}
 .depics img{display:block;width:100%;height:auto;border-radius:.4rem;box-shadow:0 .3rem 1.2rem rgba(40,34,24,.3)}
@@ -246,7 +253,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
   .decard header{font-size:1.6rem;margin-bottom:1.4rem}
   .depaper{padding:3.2rem 2.6rem 2.6rem}
   .depaper h3{font-size:4rem;margin-bottom:2.2rem}
-  .depaper p{font-size:1.7rem}
+  .depaper p,.depaper ul{font-size:1.7rem}
   /* foto tetap berderet kiri ke kanan, digeser dengan jari supaya cukup besar */
   .depics{grid-auto-columns:82%;gap:1.6rem;margin:3.2rem -2.6rem 0;padding:0 2.6rem 1.4rem;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 2.6rem}
   .depics::-webkit-scrollbar{display:none}

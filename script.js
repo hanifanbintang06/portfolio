@@ -202,7 +202,11 @@ $("[data-bio]").append(...C.bio.map(p => el("p", "", p)));
 $("[data-cols]").append(...C.details.map(b => {
   const d = el("div"); d.append(el("h3", "", b.head));
   if (b.list) { const u = el("ul"); u.append(...b.list.map(t => el("li", "", t))); d.append(u); }
-  (b.items || []).forEach(([a, n, y]) => { const l = el("dl"); l.append(el("dt", "", a), el("dd", "", n), el("dd", "", y)); d.append(l); });
+  (b.items || []).forEach(([a, n, y, points]) => {
+    const l = el("dl"), place = el("dd", "", points ? "" : n);
+    if (points) { const t = el("button", "more", n); t.setAttribute("aria-haspopup", "dialog"); t.onclick = () => openNote({ label: b.head, title: n, points }); place.append(t); }
+    l.append(el("dt", "", a), place, el("dd", "", y)); d.append(l);
+  });
   return d;
 }));
 const ICON = {
@@ -256,9 +260,7 @@ function openViewer(p) {
     i.onload = () => wrap.append(...(p.points || []).map(d => {
       const b = el("button", "spot"); b.style.left = d.x + "%"; b.style.top = d.y + "%";
       b.setAttribute("aria-label", `${C.ui.decision}: ${d.title}`); b.setAttribute("aria-haspopup", "dialog");
-      b.onclick = () => { $("#d-title").textContent = d.title; $("#d-text").textContent = d.text;
-        $("#d-pics").replaceChildren(...(d.images || []).map((src, n) => { const m = el("img"); m.src = src; m.alt = `${d.title} ${n + 1}`; return m; }));
-        decision.showModal(); decision.scrollTop = $("#d-pics").scrollLeft = 0; };
+      b.onclick = () => openNote({ label: C.ui.decision, title: d.title, text: d.text, images: d.images });
       return b;
     }));
   }
@@ -268,8 +270,14 @@ function openViewer(p) {
   veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
   map.animate([{ transform: "translateY(105%) rotate(2.5deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.85,.25,1)" }).finished.then(still, () => {});
 }
-// Pop up kertas berisi keputusan desain, ditutup lewat X, Esc, atau area di luar kertas
+// Pop up kertas untuk keputusan desain dan pengalaman kerja, ditutup lewat X, Esc, atau area di luar kertas
 const decision = $(".decision");
+function openNote({ label, title, text = "", points = [], images = [] }) {
+  $("#d-label").textContent = label; $("#d-title").textContent = title; $("#d-text").textContent = text;
+  $("#d-points").replaceChildren(...points.map(t => el("li", "", t)));
+  $("#d-pics").replaceChildren(...images.map((src, n) => { const m = el("img"); m.src = src; m.alt = `${title} ${n + 1}`; return m; }));
+  decision.showModal(); decision.scrollTop = $("#d-pics").scrollLeft = 0;
+}
 $(".close", decision).onclick = $(".goback", decision).onclick = () => decision.close();
 decision.onclick = e => { if (e.target === decision) decision.close(); };
 // Cadangan untuk browser lama tanpa overflow:clip
@@ -345,7 +353,7 @@ async function go(id) {
 $$(".sheet").forEach(s => s.onclick = e => { if (e.target.closest(".tab") || order[0] !== s.id) go(s.id); });
 const NAV = ["home", "profil", "portfolio"];
 addEventListener("keydown", e => {
-  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || viewer.open || e.metaKey || e.altKey || e.ctrlKey) return;
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d || viewer.open || decision.open || e.metaKey || e.altKey || e.ctrlKey) return;
   go(NAV[(NAV.indexOf(order[0]) + d + 3) % 3]);
 });
 const start = location.hash.slice(1);
