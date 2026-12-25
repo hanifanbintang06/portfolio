@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio 2026</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Graduate&family=Libre+Caslon+Condensed&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="scene">
+  <div class="tilt"><div class="camera">
+
+    <section class="sheet" id="home" data-ui-label="home">
+      <button class="tab" data-go="home" data-ui="home"></button>
+      <div class="body">
+        <div class="it card"></div>
+        <div class="it photo"><div class="pic" data-portrait="portrait"></div><div class="cap"><b data-t="name"></b></div><i class="clip"></i></div>
+        <div class="it sticker" data-sticker></div>
+        <div class="it vellum"><span data-t="handle"></span><span data-t="email"></span></div>
+        <h1 class="it title" data-patch="PORT FOLIO" aria-label="Portfolio"></h1>
+        <div class="it year" data-badge></div>
+      </div>
+    </section>
+
+    <section class="sheet" id="profil" data-ui-label="profile">
+      <button class="tab" data-go="profil" data-ui="profile"></button>
+      <div class="body">
+        <h2 class="toptitle" data-ui-patch="about me"></h2>
+        <div class="it punched"></div>
+        <div class="it page intro">
+          <h2 class="ptitle" data-ui-patch="about"></h2>
+        </div>
+        <div class="it page detail">
+          <h2 class="ptitle me" data-ui-patch="me" data-from="4"></h2>
+          <div class="cols" data-cols></div>
+        </div>
+        <i class="it ring r1"></i><i class="it ring r2"></i><i class="it ring r3"></i>
+        <div class="it polaroid"><div class="pic" data-portrait="portrait2"></div><i class="clip"></i></div>
+        <div class="it bio sticky"><i class="tape"></i><div data-bio></div></div>
+        <div class="it namecard sticky"><i class="tape"></i><div data-namecard></div></div>
+        <div class="it contact sticky"><i class="tape"></i><div><h3 data-ui="contact"></h3><ul data-contact></ul></div></div>
+      </div>
+    </section>
+
+    <section class="sheet" id="portfolio" data-ui-label="portfolio">
+      <button class="tab" data-go="portfolio" data-ui="portfolio"></button>
+      <div class="body">
+        <div class="board">
+          <div class="it gridpaper"></div>
+          <h2 class="it worktitle" data-ui-patch="works"></h2>
+          <div class="prints"></div>
+          <div class="it note sticky"><i class="tape"></i><div><p data-ui="hint"></p></div></div>
+        </div>
+      </div>
+    </section>
+
+  </div></div>
+</main>
+<footer class="copyright" id="copyright"></footer>
+<dialog class="viewer" aria-labelledby="v-title">
+  <div class="veil"></div>
+  <div class="map">
+    <div class="maptab"><button class="close" data-ui-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button><span id="v-tab"></span></div>
+    <div class="mapbody" tabindex="-1" autofocus>
+      <div class="overview">
+        <div class="big"><div class="pic" id="v-pic"></div><i class="tape"></i></div>
+        <div class="info"><h2 id="v-title"></h2><p class="meta" id="v-meta"></p><div class="links"><a class="golink" id="v-link" target="_blank" rel="noopener"><span data-ui="dribbble"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7H17V16"/></svg></a><a class="golink alt" id="v-site" target="_blank" rel="noopener"><span data-ui="site"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7H17V16"/></svg></a></div><p id="v-text"></p></div>
+      </div>
+      <div class="design" id="v-design"></div>
+      <section class="full" id="v-full"><h3 data-ui="full"></h3><div class="sheetpic" id="v-fullpic"></div></section>
+    </div>
+    <button class="goback" data-ui-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
+  </div>
+</dialog>
+<dialog class="decision" aria-labelledby="d-title">
+  <div class="decard" tabindex="-1" autofocus>
+    <header><span data-ui="decision"></span><button class="close" data-ui-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></header>
+    <div class="depaper"><h3 id="d-title"></h3><p id="d-text"></p><div class="depics" id="d-pics"></div></div>
+  </div>
+  <button class="goback" data-ui-label="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5L4 12L11 19"/></svg></button>
+</dialog>
+<script src="content.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
