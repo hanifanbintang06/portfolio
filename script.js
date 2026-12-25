@@ -362,6 +362,40 @@ settle();
 phone.addEventListener("change", settle);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (NAV.includes(h)) go(h); });
 
+/* di HP, geseran jari di luar kertas (tab, tepi folder, area kosong) ikut menggulir isi kertas terdepan */
+let drag = null, glide = 0;
+addEventListener("touchstart", e => {
+  cancelAnimationFrame(glide); drag = null;
+  if (!phone.matches || busy || viewer.open || decision.open || e.touches.length > 1) return;
+  const box = $(".front .body");
+  if (box.contains(e.target) || box.scrollHeight <= box.clientHeight) return; // di dalam kertas: gulir bawaan browser
+  drag = { box, y: e.touches[0].clientY, t: e.timeStamp, pos: box.scrollTop, v: 0, on: false };
+}, { passive: true });
+addEventListener("touchmove", e => {
+  if (!drag || busy || e.touches.length > 1) { drag = null; return; }
+  const y = e.touches[0].clientY, dy = drag.y - y, dt = Math.max(1, e.timeStamp - drag.t);
+  if (!drag.on && Math.abs(dy) < 8) return; // gerakan kecil tetap dihitung sebagai ketukan
+  if (e.cancelable) e.preventDefault();
+  if (drag.on) { drag.v = drag.v * .3 + dy / dt * .7; drag.box.scrollTop = drag.pos = limit(drag.box, drag.pos + dy); }
+  drag.on = true; drag.y = y; drag.t = e.timeStamp;
+}, { passive: false });
+const limit = (box, p) => Math.max(0, Math.min(box.scrollHeight - box.clientHeight, p));
+addEventListener("touchend", e => {
+  const d = drag; drag = null;
+  if (!d || !d.on || e.timeStamp - d.t > 80 || reduce.matches) return;
+  // setelah jari diangkat, gulirannya melambat pelan seperti gulir biasa
+  let last = performance.now();
+  const step = now => {
+    const dt = Math.min(40, Math.max(0, now - last)); last = now;
+    const next = limit(d.box, d.pos + d.v * dt); d.v *= .998 ** dt;
+    if (next === d.pos && dt) return;
+    d.box.scrollTop = d.pos = next;
+    if (Math.abs(d.v) > .02 && !busy) glide = requestAnimationFrame(step);
+  };
+  glide = requestAnimationFrame(step);
+}, { passive: true });
+addEventListener("touchcancel", () => { drag = null; }, { passive: true });
+
 /* kemiringan mengikuti kursor */
 let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
 function lean() {
