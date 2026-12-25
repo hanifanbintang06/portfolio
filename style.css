@@ -1,12 +1,13 @@
 /* 1rem = 10 satuan desain; semuanya ikut mengecil/membesar dengan layar */
 :root{
+  /* tekstur kertas berupa gambar siap pakai; versi SVG-nya dihitung ulang terus dan berat di HP */
   --ink:#1d1c1a; --soft:#5d5952; --bone:#f3f1ea;
   --serif:"Libre Caslon Condensed","Times New Roman",serif;
   --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .15 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
-  --crease:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='8'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='7'%3E%3CfeDistantLight azimuth='50' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='600' height='600' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain:image-set(url(tekstur/grain.webp) 2x);
+  --crease:url(tekstur/crease.webp);
   /* serat kertas kraft: bintik halus + serat memanjang gelap dan terang */
-  --kraft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .8 -.28'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .4' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .2 0 0 0 0 .1 0 0 0 2.6 -1.55'/%3E%3C/filter%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.36 .1' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .8 0 0 0 2.6 -1.6'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23a)' opacity='.42'/%3E%3Crect width='400' height='400' filter='url(%23b)' opacity='.12'/%3E%3Crect width='400' height='400' filter='url(%23c)' opacity='.13'/%3E%3C/svg%3E");
+  --kraft:image-set(url(tekstur/kraft.webp) 2x);
   --tabshape:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 52' preserveAspectRatio='none'%3E%3Cpath d='M0 52C18 52 20 42 25 24C30 6 34 0 50 0H250C266 0 270 6 275 24C280 42 282 52 300 52Z'/%3E%3C/svg%3E");
   --W:112rem; --H:63rem;
 }
@@ -20,7 +21,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* folder belakang ada di z negatif; tanpa ini lapisan kamera menelan kliknya */
 .tilt,.camera{position:absolute;inset:0;pointer-events:none}
 .sheet{pointer-events:auto}
-.busy .sheet,.busy .sheet *{pointer-events:none}
+.busy .sheet{pointer-events:none}
 .sheet{position:absolute;left:50%;top:50%;width:var(--W);height:var(--H);margin:calc(var(--H)/-2 + 5.2rem) 0 0 calc(var(--W)/-2);will-change:transform}
 .body{position:absolute;inset:0;border-radius:.5rem;background:var(--kraft),var(--c);box-shadow:0 -.1rem 0 rgba(255,255,255,.35) inset,0 .1rem 0 rgba(255,255,255,.5) inset,0 -.2rem 1.6rem rgba(60,50,34,.22),0 1.6rem 4rem rgba(60,50,34,.2)}
 #home{--c:#f1ca9c;--tx:4rem}
@@ -29,8 +30,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 .sheet:not(.front){cursor:pointer}
 /* isi folder belakang disembunyikan setelah animasi selesai, supaya klip atau selotipnya tidak mengintip */
-.sheet .body>*{transition:visibility 0s 1.6s}
-.sheet:not(.front) .body>*{visibility:hidden}
+.sheet .body>*{transition:opacity 0s 1.6s}
+.sheet:not(.front) .body>*{opacity:0} /* bukan visibility: isinya tetap siap, jadi tidak digambar ulang saat animasi mulai */
 .sheet.front .body>*{transition:none}
 
 /* tab folder */
@@ -146,7 +147,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;overflow:hidden;overflow:clip;color:var(--ink)} /* clip: Safari tidak bisa menggulirnya ke tombol X saat pop up naik */
 .viewer::backdrop{background:none}
 .veil{position:absolute;inset:0;background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.map{--c:#f1ca9c;position:absolute;left:5vw;right:5vw;bottom:0;height:90vh;height:90dvh;padding-top:5.1rem;transform-origin:50% 100%}
+.map{--c:#f1ca9c;position:absolute;left:5vw;right:5vw;bottom:0;height:90vh;height:90dvh;padding-top:5.1rem;transform-origin:50% 100%;will-change:transform}
 .maptab{isolation:isolate;position:absolute;left:4rem;top:0;width:30rem;height:5.2rem;display:flex;align-items:center;gap:1rem;padding:0 3.8rem;font-size:1.9rem;font-weight:500;color:#3f2f1e;text-shadow:0 .1rem 0 rgba(255,244,222,.4)}
 .maptab>svg{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .maptab>svg path{fill:var(--c)}
@@ -224,10 +225,14 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
   .card{--x:2rem;--y:3rem;--w:28rem;--h:43.5rem}
   .photo{--x:4.4rem;--y:4.4rem;--w:13.4rem;--h:19.8rem;padding:.7rem}
   .photo .cap{align-items:center;padding-top:.6rem}
-  .vellum{--x:3.4rem;--y:20.5rem;--w:31rem;--h:45.5rem;padding:1.6rem;font-size:1.25rem}
-  .title{--x:5.4rem;--y:29rem;--w:27rem;--h:22rem}
-  .year{--x:15.4rem;--y:51.4rem;--w:7rem;--h:4.7rem}
+  .vellum{--x:3.4rem;--y:27.6rem;--w:31rem;--h:38.4rem;padding:1.6rem;font-size:1.25rem}
+  .title{--x:5.4rem;--y:36.3rem;--w:27rem;--h:22rem}
+  .year{--r:8deg;--x:24.2rem;--y:33.1rem;--w:7rem;--h:4.7rem}
   .sticker{--x:20.4rem;--y:5.8rem;--w:12rem;--h:11.2rem}
+  /* di HP isi tiap folder digambar jadi satu lapisan, bukan puluhan lapisan 3D, supaya animasinya ringan */
+  .body,.board,.prints,.print{transform-style:flat}
+  .it{transform:rotate(var(--r,0deg))}
+  #home .photo{z-index:3}#home .sticker{z-index:2}#home .vellum{z-index:1}#home .title{z-index:4}#home .year{z-index:5}
   #portfolio .body,#profil .body{overflow:hidden auto;overscroll-behavior:contain;transform-style:flat}
   .board{position:relative;inset:auto;display:flex;flex-direction:column;padding:16.4rem 0 2.4rem;transform-style:flat}
   .gridpaper{left:2rem;right:2rem;top:2rem;bottom:2rem;width:auto;height:auto;transform:none}
@@ -266,6 +271,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
   .contact>div{padding-top:2.6rem}
   .contact a{padding:1rem 0}
   .namecard{top:42.6rem;left:6.2rem;height:16.6rem}
+  /* blur satu layar berat saat pop up bergerak: di HP blur baru muncul di celah atas setelah pop up berhenti */
+  .veil{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .veil::after{content:"";position:absolute;inset:0 0 auto;height:14%;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:none}
+  .viewer.still .veil::after{display:block;animation:clear .25s}
+  @keyframes clear{from{opacity:0}}
   .map{left:0;right:0;height:96vh;height:96dvh;padding-top:4.3rem}
   .maptab{left:1.4rem;width:20rem;height:4.4rem;padding:0 2.8rem;gap:.9rem;font-size:1.5rem}
   .mapbody{padding:4.6rem 2.2rem 9.4rem}

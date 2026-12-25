@@ -102,7 +102,7 @@ function art(name, w, h) {
   g.putImageData(im, 0, 0); return c;
 }
 function fillPic(box, src, name, w, h, alt) {
-  if (src) { const i = el("img"); i.src = src; i.alt = alt; box.append(i); }
+  if (src) { const i = el("img"); i.decoding = "async"; i.src = src; i.alt = alt; box.append(i); }
   else { const c = art(name, w, h); c.setAttribute("aria-hidden", "true"); box.append(c); }
 }
 
@@ -221,7 +221,8 @@ $("[data-namecard]").append(el("span", "", C.ui.hello), el("b", "", C.name), el(
 $(".prints").append(...C.projects.slice(0, 8).map(p => {
   const w = el("div", "it print"), b = el("button", "shot"), pic = el("span", "pic"), cap = el("span", "cap");
   if (p.latest) b.append(el("span", "newtag", C.ui.latest));
-  fillPic(pic, p.image, p.art, 128, 96, p.title);
+  fillPic(pic, p.image && p.image.replace("karya/", "karya/kecil/"), p.art, 128, 96, p.title);
+  const thumb = $("img", pic); if (thumb) thumb.onerror = () => { thumb.onerror = null; thumb.src = p.image; }; // belum ada versi kecilnya: pakai foto aslinya
   cap.append(el("b", "", p.title), el("span", "", p.type)); b.append(pic, cap);
   b.setAttribute("aria-haspopup", "dialog"); b.onclick = () => openViewer(p);
   w.append(b, el("i", "tape")); return w;
@@ -239,6 +240,7 @@ function fitTitle() {
 addEventListener("resize", () => viewer.open && fitTitle());
 function openViewer(p) {
   if (viewer.open) return;
+  let loadFull = () => {}; // gambar panjang baru dimuat setelah pop up berhenti bergerak
   $("#v-title").textContent = p.title; $("#v-tab").textContent = p.title;
   $("#v-meta").textContent = [p.type, p.year].filter(Boolean).join(", "); $("#v-text").textContent = p.text;
   $("#v-pic").replaceChildren(); fillPic($("#v-pic"), p.image, p.art, 240, 180, p.title);
@@ -248,7 +250,7 @@ function openViewer(p) {
   $("#v-design").hidden = !design.length;
   $("#v-design").replaceChildren(...design.map(k => { const s = el("section"); s.append(el("h3", "", C.ui[k]), el("p", "", p[k])); return s; }));
   $("#v-full").hidden = !p.full; $("#v-fullpic").replaceChildren();
-  if (p.full) { const i = el("img"); i.alt = `${C.ui.full}: ${p.title}`; i.src = p.full;
+  if (p.full) { const i = el("img"); i.alt = `${C.ui.full}: ${p.title}`; i.decoding = "async"; loadFull = () => { i.src = p.full; };
     const wrap = el("div", "spots"); wrap.append(i); $("#v-fullpic").append(wrap);
     // Titik baru dipasang setelah gambar termuat, supaya posisinya langsung tepat
     i.onload = () => wrap.append(...(p.points || []).map(d => {
@@ -261,9 +263,10 @@ function openViewer(p) {
     }));
   }
   viewer.showModal(); $(".mapbody").scrollTop = 0; fitTitle();
-  if (reduce.matches) return;
+  const still = () => { if (viewer.open && !closing) { viewer.classList.add("still"); loadFull(); } };
+  if (reduce.matches) return still();
   veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
-  map.animate([{ transform: "translateY(105%) rotate(2.5deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.85,.25,1)" });
+  map.animate([{ transform: "translateY(105%) rotate(2.5deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.85,.25,1)" }).finished.then(still, () => {});
 }
 // Pop up kertas berisi keputusan desain, ditutup lewat X, Esc, atau area di luar kertas
 const decision = $(".decision");
@@ -273,7 +276,7 @@ decision.onclick = e => { if (e.target === decision) decision.close(); };
 viewer.addEventListener("scroll", () => { viewer.scrollTop = 0; });
 async function closeViewer() {
   if (!viewer.open || closing) return;
-  closing = true;
+  closing = true; viewer.classList.remove("still");
   if (!reduce.matches) {
     const o = { duration: 420, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" };
     const runs = [veil.animate([{ opacity: 1 }, { opacity: 0 }], { ...o, easing: "ease-in" }), map.animate([{ transform: "none" }, { transform: "translateY(105%) rotate(-1.5deg)" }], o)];
