@@ -240,6 +240,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
   .body,.board,.prints,.print{transform-style:flat}
   .it{transform:rotate(var(--r,0deg))}
   #home .photo{z-index:3}#home .sticker{z-index:2}#home .vellum{z-index:1}#home .title{z-index:4}#home .year{z-index:5}
+  /* geseran di luar kertas ditangani script.js; browser tidak boleh mengambil alih di tengah jalan */
+  .scene,.veil,.maptab{touch-action:pinch-zoom}
   #portfolio .body,#profil .body{overflow:hidden auto;overscroll-behavior:contain;transform-style:flat}
   .board{position:relative;inset:auto;display:flex;flex-direction:column;padding:16.4rem 0 2.4rem;transform-style:flat}
   .gridpaper{left:2rem;right:2rem;top:2rem;bottom:2rem;width:auto;height:auto;transform:none}

@@ -362,13 +362,18 @@ settle();
 phone.addEventListener("change", settle);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (NAV.includes(h)) go(h); });
 
-/* di HP, geseran jari di luar kertas (tab, tepi folder, area kosong) ikut menggulir isi kertas terdepan */
+/* di HP, geseran di luar kertas (tab, tepi folder, area kosong) ikut menggulir isi kertas terdepan, atau isi pop up yang terbuka */
 let drag = null, glide = 0;
+const outside = target => {
+  if (!phone.matches || busy || closing || decision.open) return null;
+  const box = viewer.open ? $(".mapbody") : $(".front .body");
+  return box.contains(target) || box.scrollHeight <= box.clientHeight ? null : box; // di dalam kertas: gulir bawaan browser
+};
+addEventListener("wheel", e => { const box = !e.ctrlKey && outside(e.target); if (box) box.scrollTop += e.deltaY * (e.deltaMode ? 16 : 1); }, { passive: true });
 addEventListener("touchstart", e => {
   cancelAnimationFrame(glide); drag = null;
-  if (!phone.matches || busy || viewer.open || decision.open || e.touches.length > 1) return;
-  const box = $(".front .body");
-  if (box.contains(e.target) || box.scrollHeight <= box.clientHeight) return; // di dalam kertas: gulir bawaan browser
+  const box = e.touches.length === 1 && outside(e.target);
+  if (!box) return;
   drag = { box, y: e.touches[0].clientY, t: e.timeStamp, pos: box.scrollTop, v: 0, on: false };
 }, { passive: true });
 addEventListener("touchmove", e => {
