@@ -370,25 +370,23 @@ const outside = target => {
   return box.contains(target) || box.scrollHeight <= box.clientHeight ? null : box; // di dalam kertas: gulir bawaan browser
 };
 addEventListener("wheel", e => { const box = !e.ctrlKey && outside(e.target); if (box) box.scrollTop += e.deltaY * (e.deltaMode ? 16 : 1); }, { passive: true });
-addEventListener("touchstart", e => {
-  cancelAnimationFrame(glide); drag = null;
-  const box = e.touches.length === 1 && outside(e.target);
-  if (!box) return;
-  drag = { box, y: e.touches[0].clientY, t: e.timeStamp, pos: box.scrollTop, v: 0, on: false };
-}, { passive: true });
-addEventListener("touchmove", e => {
-  if (!drag || busy || e.touches.length > 1) { drag = null; return; }
-  const y = e.touches[0].clientY, dy = drag.y - y, dt = Math.max(1, e.timeStamp - drag.t);
-  if (!drag.on && Math.abs(dy) < 8) return; // gerakan kecil tetap dihitung sebagai ketukan
-  if (e.cancelable) e.preventDefault();
-  if (drag.on) { drag.v = drag.v * .3 + dy / dt * .7; drag.box.scrollTop = drag.pos = limit(drag.box, drag.pos + dy); }
-  drag.on = true; drag.y = y; drag.t = e.timeStamp;
-}, { passive: false });
 const limit = (box, p) => Math.max(0, Math.min(box.scrollHeight - box.clientHeight, p));
-addEventListener("touchend", e => {
+function dragStart(target, y, t) {
+  cancelAnimationFrame(glide);
+  const box = outside(target);
+  drag = box && { box, y, t, pos: box.scrollTop, v: 0, on: false };
+}
+function dragMove(y, t) { // true kalau geserannya sudah dipakai untuk menggulir
+  if (!drag || busy) { drag = null; return false; }
+  const dy = drag.y - y, dt = Math.max(1, t - drag.t);
+  if (!drag.on && Math.abs(dy) < 8) return false; // gerakan kecil tetap dihitung sebagai ketukan
+  if (drag.on) { drag.v = drag.v * .3 + dy / dt * .7; drag.box.scrollTop = drag.pos = limit(drag.box, drag.pos + dy); }
+  drag.on = true; drag.y = y; drag.t = t;
+  return true;
+}
+function dragEnd(t) { // setelah dilepas, gulirannya melambat pelan seperti gulir biasa
   const d = drag; drag = null;
-  if (!d || !d.on || e.timeStamp - d.t > 80 || reduce.matches) return;
-  // setelah jari diangkat, gulirannya melambat pelan seperti gulir biasa
+  if (!d || !d.on || t - d.t > 80 || reduce.matches) return;
   let last = performance.now();
   const step = now => {
     const dt = Math.min(40, Math.max(0, now - last)); last = now;
@@ -398,8 +396,18 @@ addEventListener("touchend", e => {
     if (Math.abs(d.v) > .02 && !busy) glide = requestAnimationFrame(step);
   };
   glide = requestAnimationFrame(step);
-}, { passive: true });
+}
+addEventListener("touchstart", e => { if (e.touches.length > 1) drag = null; else dragStart(e.target, e.touches[0].clientY, e.timeStamp); }, { passive: true });
+addEventListener("touchmove", e => { if (e.touches.length > 1) drag = null; else if (dragMove(e.touches[0].clientY, e.timeStamp) && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener("touchend", e => dragEnd(e.timeStamp), { passive: true });
 addEventListener("touchcancel", () => { drag = null; }, { passive: true });
+// tarik dengan mouse, untuk jendela sempit di laptop; klik setelah menarik tidak memindahkan kertas
+let dragged = false;
+const mouse = e => e.pointerType === "mouse";
+addEventListener("pointerdown", e => { dragged = false; if (mouse(e) && !e.button) dragStart(e.target, e.clientY, e.timeStamp); });
+addEventListener("pointermove", e => { if (mouse(e) && dragMove(e.clientY, e.timeStamp)) { dragged = true; getSelection().removeAllRanges(); } });
+addEventListener("pointerup", e => { if (mouse(e)) dragEnd(e.timeStamp); });
+addEventListener("click", e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* kemiringan mengikuti kursor */
 let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
