@@ -169,7 +169,7 @@ function sticker(role) {
     <path d="${lace}" fill="#fbf7ee" stroke="#fbf7ee" stroke-width="15"/><rect ${pita} fill="#fbf7ee" stroke="#fbf7ee" stroke-width="13"/>
     <path d="${lace}" fill="#b5603a" stroke="#742329" stroke-width="6"/><path d="${lace}" fill="url(#twill2)"/>
     <circle r="80" fill="none" stroke="#fbf3ec" stroke-width="1.800" stroke-dasharray="6 4"/>
-    <path d="${star}" fill="#e0b444" stroke="#1f3449" stroke-width="3.500"/><path d="${star}" fill="url(#twill2)"/>
+    <g transform="translate(0 -17.500) scale(.76)"><path d="${star}" fill="#e0b444" stroke="#1f3449" stroke-width="4"/><path d="${star}" fill="url(#twill2)"/></g>
     ${word(main, "Graduate", 46, 1, Math.min(128, main.length * 27), "#fbf7ee", "#1f3449")}
     <rect ${pita} fill="#1f3449"/><rect ${pita} fill="url(#twill2)"/><rect x="-105" y="17" width="210" height="44" rx="6" fill="none" stroke="#9fb4c4" stroke-width="1.500" stroke-dasharray="6 4"/>
     ${word(last, "Graduate", 33, 50, Math.min(182, last.length * 22.8), "#fff4cf")}</svg>`;
@@ -232,6 +232,15 @@ $(".prints").append(...C.projects.slice(0, 8).map(p => {
   w.append(b, el("i", "tape")); return w;
 }));
 
+/* HP bisa menghentikan animasi di tengah jalan (pindah aplikasi, hemat baterai, layar mati).
+   Jadi jangan menunggu animasi selamanya: lewat batas waktu, atau saat halaman disembunyikan, langsung diselesaikan */
+const done = (runs, ms) => new Promise(ok => {
+  const end = () => { clearTimeout(timer); document.removeEventListener("visibilitychange", end); runs.forEach(r => r.cancel()); ok(); };
+  const timer = setTimeout(end, ms + 350);
+  document.addEventListener("visibilitychange", end);
+  Promise.allSettled(runs.map(r => r.finished)).then(end);
+});
+
 /* ---------- pop up karya: map naik dari bawah layar ---------- */
 const viewer = $(".viewer"), map = $(".map"), veil = $(".veil");
 let closing = false;
@@ -267,8 +276,8 @@ function openViewer(p) {
   viewer.showModal(); $(".mapbody").scrollTop = 0; fitTitle();
   const still = () => { if (viewer.open && !closing) { viewer.classList.add("still"); loadFull(); } };
   if (reduce.matches) return still();
-  veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
-  map.animate([{ transform: "translateY(105%) rotate(2.5deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.85,.25,1)" }).finished.then(still, () => {});
+  done([veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" }),
+  map.animate([{ transform: "translateY(105%) rotate(2.5deg)" }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.85,.25,1)" })], 700).then(still);
 }
 // Pop up kertas untuk keputusan desain dan pengalaman kerja, ditutup lewat X, Esc, atau area di luar kertas
 const decision = $(".decision");
@@ -288,9 +297,10 @@ async function closeViewer() {
   if (!reduce.matches) {
     const o = { duration: 420, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" };
     const runs = [veil.animate([{ opacity: 1 }, { opacity: 0 }], { ...o, easing: "ease-in" }), map.animate([{ transform: "none" }, { transform: "translateY(105%) rotate(-1.5deg)" }], o)];
-    await Promise.allSettled(runs.map(r => r.finished));
-    viewer.close(); runs.forEach(r => r.cancel());
-  } else viewer.close();
+    await done(runs, 420);
+  }
+  viewer.close();
+  $("#v-fullpic").replaceChildren(); // gambar panjang dilepas supaya memori HP lega
   closing = false;
 }
 $(".close").onclick = $(".goback", viewer).onclick = veil.onclick = closeViewer;
@@ -345,7 +355,7 @@ async function go(id) {
     ];
     before.forEach((o, i) => { if (i < from) runs.push(document.getElementById(o).animate(
       [{ transform: slot(i) }, { transform: slot(i), offset: .4, easing: "cubic-bezier(.4,0,.2,1)" }, { transform: slot(i + 1), offset: .68 }, { transform: slot(i + 1) }], D)); });
-    await Promise.allSettled(runs.map(r => r.finished));
+    await done(runs, D);
     lock(false);
   }
 }
@@ -398,7 +408,8 @@ function dragEnd(t) { // setelah dilepas, gulirannya melambat pelan seperti guli
   glide = requestAnimationFrame(step);
 }
 addEventListener("touchstart", e => { if (e.touches.length > 1) drag = null; else dragStart(e.target, e.touches[0].clientY, e.timeStamp); }, { passive: true });
-addEventListener("touchmove", e => { if (e.touches.length > 1) drag = null; else if (dragMove(e.touches[0].clientY, e.timeStamp) && e.cancelable) e.preventDefault(); }, { passive: false });
+addEventListener("touchmove", e => { if (e.touches.length > 1) drag = null; else if (!drag) dragStart(e.target, e.touches[0].clientY, e.timeStamp); // jari menempel sejak animasi berjalan
+  else if (dragMove(e.touches[0].clientY, e.timeStamp) && e.cancelable) e.preventDefault(); }, { passive: false });
 addEventListener("touchend", e => dragEnd(e.timeStamp), { passive: true });
 addEventListener("touchcancel", () => { drag = null; }, { passive: true });
 // tarik dengan mouse, untuk jendela sempit di laptop; klik setelah menarik tidak memindahkan kertas
